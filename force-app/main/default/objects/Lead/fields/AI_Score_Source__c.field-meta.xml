@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>AI_Score_Source__c</fullName>
+    <label>AI Score Source</label>
+    <required>false</required>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>ML Service</fullName>
+                <default>false</default>
+                <label>ML Service</label>
+            </value>
+            <value>
+                <fullName>Heuristic Fallback</fullName>
+                <default>false</default>
+                <label>Heuristic Fallback</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

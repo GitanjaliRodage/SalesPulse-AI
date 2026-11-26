@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customSettingsType>Hierarchy</customSettingsType>
+    <description>Administrator-controlled runtime settings for the SalesPulse AI application. No secrets are stored here; the ML host is secured through a Named Credential.</description>
+    <enableFeeds>false</enableFeeds>
+    <label>SalesPulse Settings</label>
+    <visibility>Public</visibility>
+</CustomObject>

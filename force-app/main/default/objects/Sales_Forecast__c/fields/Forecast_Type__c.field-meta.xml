@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Forecast_Type__c</fullName>
+    <label>Forecast Type</label>
+    <required>false</required>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>AI Prediction</fullName>
+                <default>true</default>
+                <label>AI Prediction</label>
+            </value>
+            <value>
+                <fullName>Heuristic Fallback</fullName>
+                <default>false</default>
+                <label>Heuristic Fallback</label>
+            </value>
+            <value>
+                <fullName>Actual</fullName>
+                <default>false</default>
+                <label>Actual</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

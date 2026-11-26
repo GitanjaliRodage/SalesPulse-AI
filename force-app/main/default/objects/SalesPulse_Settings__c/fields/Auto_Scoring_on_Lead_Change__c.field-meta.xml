@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Auto_Scoring_on_Lead_Change__c</fullName>
+    <defaultValue>true</defaultValue>
+    <description>Automatically enqueue AI scoring when a lead is created or when a model input field changes.</description>
+    <label>Auto Scoring on Lead Change</label>
+    <type>Checkbox</type>
+</CustomField>

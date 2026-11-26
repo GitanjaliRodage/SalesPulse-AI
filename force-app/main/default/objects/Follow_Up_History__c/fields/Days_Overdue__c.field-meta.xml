@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Days_Overdue__c</fullName>
+    <formula>IF(AND(NOT(ISBLANK(Follow_Up_Date__c)), OR(ISPICKVAL(Status__c,&quot;Pending&quot;), ISPICKVAL(Status__c,&quot;Overdue&quot;))), TODAY() - DATEVALUE(Follow_Up_Date__c), 0)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Days Overdue</label>
+    <precision>18</precision>
+    <scale>0</scale>
+    <type>Number</type>
+</CustomField>

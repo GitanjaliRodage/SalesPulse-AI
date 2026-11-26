@@ -1,0 +1,99 @@
+<template>
+    <lightning-card title="AI Lead Intelligence" icon-name="utility:einstein">
+        <template if:true={hasLead}>
+            <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+                <div class="lead-header">
+                    <div>
+                        <h2 class="slds-text-heading_small slds-truncate">{lead.Name}</h2>
+                        <p class="slds-text-body_small slds-text-color_weak">
+                            {lead.Company} · {lead.Status} · {lead.LeadSource}
+                        </p>
+                    </div>
+                    <span class={classificationClass}>{classification}</span>
+                </div>
+
+                <div class="score-panel slds-m-top_medium">
+                    <div class="score-value">
+                        <span class="score-number">{probabilityLabel}</span>
+                        <span class="slds-text-body_small slds-text-color_weak">conversion probability</span>
+                    </div>
+                    <div class="score-progress">
+                        <lightning-progress-bar value={probability} variant={barVariant} size="large"></lightning-progress-bar>
+                        <div class="score-meta slds-m-top_x-small">
+                            <span>{confidenceLabel}</span>
+                            <span class={sourceClass}>{scoreSource}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="slds-grid slds-wrap slds-gutters slds-m-top_medium meta-grid">
+                    <div class="slds-col slds-size_1-of-2">
+                        <p class="meta-label">Model version</p>
+                        <p class="meta-value">{modelVersion}</p>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2">
+                        <p class="meta-label">Last scored</p>
+                        <p class="meta-value">{lastScored}</p>
+                    </div>
+                </div>
+
+                <div class="reason-box slds-m-top_medium">
+                    <p class="meta-label">Why this prediction</p>
+                    <p class="reason-text">{reason}</p>
+                    <template if:true={hasFactors}>
+                        <ul class="factor-list">
+                            <template for:each={factors} for:item="factor">
+                                <li key={factor.key}>{factor.label}</li>
+                            </template>
+                        </ul>
+                    </template>
+                </div>
+
+                <lightning-button
+                    class="slds-m-top_medium"
+                    label={scoreButtonLabel}
+                    icon-name="utility:einstein"
+                    variant="brand"
+                    onclick={handleRescore}
+                    disabled={isScoring}>
+                </lightning-button>
+
+                <p class="disclaimer slds-m-top_small">
+                    Predictions are decision support, not guaranteed outcomes. Scores labelled “Heuristic Fallback”
+                    were produced locally because the ML service was unavailable or disabled.
+                </p>
+
+                <template if:true={hasHistory}>
+                    <div class="slds-m-top_medium">
+                        <p class="meta-label slds-m-bottom_x-small">Recent score history</p>
+                        <table class="slds-table slds-table_cell-buffer slds-table_bordered history-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">When</th>
+                                    <th scope="col">Probability</th>
+                                    <th scope="col">Class</th>
+                                    <th scope="col">Source</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={history} for:item="entry">
+                                    <tr key={entry.Id}>
+                                        <td>{entry.scoredAtText}</td>
+                                        <td>{entry.probabilityText}</td>
+                                        <td>{entry.Classification__c}</td>
+                                        <td>{entry.Score_Source__c}</td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </template>
+            </div>
+        </template>
+        <template if:true={error}>
+            <div class="slds-p-around_medium">
+                <p class="slds-text-color_error">{error}</p>
+            </div>
+        </template>
+    </lightning-card>
+</template>

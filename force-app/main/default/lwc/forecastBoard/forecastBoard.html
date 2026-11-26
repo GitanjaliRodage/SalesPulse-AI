@@ -1,0 +1,157 @@
+<template>
+    <div class="forecast-shell">
+        <header class="hero">
+            <div>
+                <p class="eyebrow">SalesPulse AI · Revenue Forecast</p>
+                <h1 class="hero__title">Three-month revenue outlook</h1>
+                <p class="hero__subtitle">
+                    Least-squares monthly trend over closed-won revenue, blended with open-pipeline coverage and confidence bands.
+                </p>
+                <p class="hero__meta">
+                    Model {modelVersion}
+                    <span class="dot">·</span>
+                    Generated {generatedAt}
+                </p>
+            </div>
+            <div class="hero__actions">
+                <lightning-button label="Refresh" icon-name="utility:refresh" onclick={handleRefresh}></lightning-button>
+                <lightning-button
+                    label="Generate & store forecasts"
+                    icon-name="utility:forecast"
+                    variant="brand"
+                    onclick={handleGenerate}
+                    disabled={isGenerating}>
+                </lightning-button>
+            </div>
+        </header>
+
+        <template if:true={usingFallback}>
+            <div class="notice">
+                <lightning-icon icon-name="utility:warning" size="x-small" variant="warning"></lightning-icon>
+                <span>
+                    Insufficient closed-won history for a reliable regression. The board is using the explainable fallback average model.
+                </span>
+            </div>
+        </template>
+
+        <template if:true={error}>
+            <div class="error-banner">{error}</div>
+        </template>
+
+        <template if:true={isLoading}>
+            <div class="loading-wrap">
+                <lightning-spinner alternative-text="Loading forecast" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <template if:true={hasSummary}>
+            <section class="kpi-grid">
+                <article class="kpi kpi_primary">
+                    <p class="kpi__label">Next month forecast</p>
+                    <p class="kpi__value">{nextMonthLabel}</p>
+                    <p class="kpi__hint">Predicted closed-won revenue</p>
+                </article>
+                <article class="kpi">
+                    <p class="kpi__label">Open pipeline</p>
+                    <p class="kpi__value">{pipelineLabel}</p>
+                    <p class="kpi__hint">Opportunities closing in the next 90 days</p>
+                </article>
+                <article class="kpi">
+                    <p class="kpi__label">Model confidence</p>
+                    <p class="kpi__value">{confidenceLabel}</p>
+                    <p class="kpi__hint">Derived from trend fit (R²)</p>
+                </article>
+            </section>
+
+            <section class="board-grid">
+                <article class="panel panel_chart">
+                    <header class="panel__header">
+                        <div>
+                            <h2 class="panel__title">Monthly revenue trajectory</h2>
+                            <p class="panel__hint">History plus three forecast months. Hover a bar for exact values.</p>
+                        </div>
+                        <div class="legend">
+                            <span class="legend-item"><span class="legend-dot legend-dot_actual"></span>Actual</span>
+                            <span class="legend-item"><span class="legend-dot legend-dot_predicted"></span>Predicted</span>
+                        </div>
+                    </header>
+                    <div class="chart">
+                        <template for:each={chartBars} for:item="bar">
+                            <div class="chart-column" key={bar.key} title={bar.tooltip}>
+                                <span class="chart-value">{bar.valueLabel}</span>
+                                <div class="chart-track">
+                                    <div class={bar.barClass} style={bar.barHeight}></div>
+                                </div>
+                                <span class="chart-label">{bar.label}</span>
+                            </div>
+                        </template>
+                    </div>
+                </article>
+
+                <article class="panel">
+                    <header class="panel__header">
+                        <div>
+                            <h2 class="panel__title">Top performers</h2>
+                            <p class="panel__hint">Closed-won revenue over the history window.</p>
+                        </div>
+                    </header>
+                    <template if:true={hasTopReps}>
+                        <template for:each={topReps} for:item="rep">
+                            <div class="rep-row" key={rep.key}>
+                                <span class={rep.medalClass}>{rep.rank}</span>
+                                <span class="rep-avatar">{rep.initials}</span>
+                                <div class="rep-body">
+                                    <p class="rep-name">{rep.ownerName}</p>
+                                    <p class="rep-meta">{rep.wonCount} wins</p>
+                                </div>
+                                <span class="rep-amount">{rep.wonAmountText}</span>
+                            </div>
+                        </template>
+                    </template>
+                    <template if:false={hasTopReps}>
+                        <p class="empty-copy">No closed-won opportunities in the selected history window.</p>
+                    </template>
+                </article>
+            </section>
+
+            <section class="panel">
+                <header class="panel__header">
+                    <div>
+                        <h2 class="panel__title">Forecast detail</h2>
+                        <p class="panel__hint">Each row maps to a persisted Sales Forecast record when you generate forecasts.</p>
+                    </div>
+                </header>
+                <div class="table-wrap">
+                    <table class="forecast-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Month</th>
+                                <th scope="col">Type</th>
+                                <th scope="col">Actual</th>
+                                <th scope="col">Predicted</th>
+                                <th scope="col">Confidence band</th>
+                                <th scope="col">Confidence</th>
+                                <th scope="col">Open opps</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={tableRows} for:item="row">
+                                <tr key={row.key} class={row.rowClass}>
+                                    <td class="cell-strong">{row.label}</td>
+                                    <td>
+                                        <span class={row.typeClass}>{row.type}</span>
+                                    </td>
+                                    <td>{row.actualText}</td>
+                                    <td>{row.predictedText}</td>
+                                    <td>{row.rangeText}</td>
+                                    <td>{row.confidenceText}</td>
+                                    <td>{row.opportunityText}</td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </template>
+    </div>
+</template>

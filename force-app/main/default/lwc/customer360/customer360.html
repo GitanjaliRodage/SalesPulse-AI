@@ -1,0 +1,267 @@
+<template>
+    <div class="customer-shell">
+        <template if:true={error}>
+            <div class="error-banner">{error}</div>
+        </template>
+
+        <template if:true={isLoading}>
+            <div class="loading-wrap">
+                <lightning-spinner alternative-text="Loading customer view" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <template if:true={hasAccount}>
+            <header class="account-hero">
+                <div class="account-identity">
+                    <div class="avatar">{accountInitials}</div>
+                    <div>
+                        <p class="eyebrow">Customer 360</p>
+                        <h1 class="account-name">{account.Name}</h1>
+                        <p class="account-subtitle">
+                            {account.Industry}
+                            <span class="divider">·</span>
+                            {account.Type}
+                            <span class="divider">·</span>
+                            Owner {ownerName}
+                        </p>
+                        <div class="account-tags">
+                            <span class="tag tag_customer">Customer since {customerSinceText}</span>
+                            <span class="tag tag_interaction">Last touch {lastInteractionText}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="hero-side">
+                    <div class="health-card">
+                        <div class="health-head">
+                            <span class="health-label">Account health</span>
+                            <span class="health-value">{healthLabel}</span>
+                        </div>
+                        <div class="health-rail">
+                            <div class={healthClass} style={healthWidth}></div>
+                        </div>
+                        <p class="health-hint">Derived from opportunity momentum, engagement and follow-up recency.</p>
+                    </div>
+                    <lightning-button label="Open account" icon-name="utility:open" onclick={handleOpenAccount}></lightning-button>
+                </div>
+            </header>
+
+            <section class="stat-grid">
+                <template for:each={stats} for:item="stat">
+                    <article class={stat.tone} key={stat.key}>
+                        <p class="stat-label">{stat.label}</p>
+                        <p class="stat-value">{stat.value}</p>
+                        <p class="stat-hint">{stat.hint}</p>
+                    </article>
+                </template>
+            </section>
+
+            <nav class="tabs" role="tablist">
+                <template for:each={tabs} for:item="tab">
+                    <button
+                        key={tab.key}
+                        class={tab.class}
+                        data-tab={tab.key}
+                        onclick={handleTab}
+                        role="tab"
+                        type="button">
+                        {tab.label}
+                        <template if:true={tab.count}>
+                            <span class="tab-count">{tab.count}</span>
+                        </template>
+                    </button>
+                </template>
+            </nav>
+
+            <section class="tab-panel" if:true={showOverview}>
+                <div class="overview-grid">
+                    <article class="panel">
+                        <header class="panel__header">
+                            <h2 class="panel__title">Account profile</h2>
+                        </header>
+                        <div class="detail-grid">
+                            <template for:each={accountDetails} for:item="detail">
+                                <div class="detail-item" key={detail.key}>
+                                    <span class="detail-label">{detail.label}</span>
+                                    <span class="detail-value">{detail.value}</span>
+                                </div>
+                            </template>
+                        </div>
+                    </article>
+                    <article class="panel">
+                        <header class="panel__header">
+                            <h2 class="panel__title">What drives this view</h2>
+                        </header>
+                        <ul class="insight-list">
+                            <li>AI win probability and forecast category are written back by the opportunity trigger.</li>
+                            <li>Lead scores and follow-ups flow into account context via the SalesPulse AI models.</li>
+                            <li>Health combines revenue momentum with engagement recency and follow-up discipline.</li>
+                            <li>All data is queried in user mode, so sharing rules and field access always apply.</li>
+                        </ul>
+                    </article>
+                </div>
+            </section>
+
+            <section class="tab-panel" if:true={showContacts}>
+                <article class="panel panel_flush">
+                    <header class="panel__header panel__header_padded">
+                        <div>
+                            <h2 class="panel__title">Contacts</h2>
+                            <p class="panel__hint">Buying committee and stakeholders on this account.</p>
+                        </div>
+                    </header>
+                    <template if:true={hasContacts}>
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Contact</th>
+                                        <th scope="col">Title</th>
+                                        <th scope="col">Department</th>
+                                        <th scope="col">Email</th>
+                                        <th scope="col">Phone</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template for:each={contacts} for:item="contact">
+                                        <tr key={contact.key}>
+                                            <td>
+                                                <button class="link-button" type="button" data-id={contact.Id} onclick={handleOpenContact}>
+                                                    {contact.Name}
+                                                </button>
+                                                <span class="avatar avatar_sm">{contact.initials}</span>
+                                            </td>
+                                            <td>{contact.titleText}</td>
+                                            <td>{contact.departmentText}</td>
+                                            <td>{contact.emailText}</td>
+                                            <td>{contact.phoneText}</td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </template>
+                    <template if:false={hasContacts}>
+                        <p class="empty-copy">No contacts associated with this account yet.</p>
+                    </template>
+                </article>
+            </section>
+
+            <section class="tab-panel" if:true={showOpportunities}>
+                <article class="panel panel_flush">
+                    <header class="panel__header panel__header_padded">
+                        <div>
+                            <h2 class="panel__title">Opportunities</h2>
+                            <p class="panel__hint">Pipeline, AI win probability and forecast category.</p>
+                        </div>
+                    </header>
+                    <template if:true={hasOpportunities}>
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Opportunity</th>
+                                        <th scope="col">Stage</th>
+                                        <th scope="col">Amount</th>
+                                        <th scope="col">Probability</th>
+                                        <th scope="col">AI probability</th>
+                                        <th scope="col">Close date</th>
+                                        <th scope="col">Owner</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template for:each={opportunities} for:item="opp">
+                                        <tr key={opp.key}>
+                                            <td>
+                                                <button class="link-button" type="button" data-id={opp.Id} onclick={handleOpenOpportunity}>
+                                                    {opp.Name}
+                                                </button>
+                                            </td>
+                                            <td><span class={opp.stageClass}>{opp.StageName}</span></td>
+                                            <td>{opp.amountText}</td>
+                                            <td>{opp.probabilityText}</td>
+                                            <td class="cell-ai">{opp.aiProbabilityText}</td>
+                                            <td>{opp.closeText}</td>
+                                            <td>{opp.ownerText}</td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </template>
+                    <template if:false={hasOpportunities}>
+                        <p class="empty-copy">No opportunities on this account yet.</p>
+                    </template>
+                </article>
+            </section>
+
+            <section class="tab-panel" if:true={showFollowUps}>
+                <article class="panel panel_flush">
+                    <header class="panel__header panel__header_padded">
+                        <div>
+                            <h2 class="panel__title">Follow-up history</h2>
+                            <p class="panel__hint">Every logged touchpoint, including AI-generated follow-ups.</p>
+                        </div>
+                    </header>
+                    <template if:true={hasFollowUps}>
+                        <template for:each={followUps} for:item="row">
+                            <div class="timeline-row" key={row.key}>
+                                <div class="timeline-dot"></div>
+                                <div class="timeline-body">
+                                    <div class="timeline-top">
+                                        <span class="timeline-title">{row.actionLabel}</span>
+                                        <span class={row.statusClass}>{row.Status__c}</span>
+                                    </div>
+                                    <p class="timeline-meta">{row.dueText} · {row.assignee}</p>
+                                    <p class="timeline-notes">{row.notesText}</p>
+                                </div>
+                            </div>
+                        </template>
+                    </template>
+                    <template if:false={hasFollowUps}>
+                        <p class="empty-copy">No follow-ups recorded for this account.</p>
+                    </template>
+                </article>
+            </section>
+
+            <section class="tab-panel" if:true={showActivity}>
+                <article class="panel panel_flush">
+                    <header class="panel__header panel__header_padded">
+                        <div>
+                            <h2 class="panel__title">Activity</h2>
+                            <p class="panel__hint">Tasks and events linked to this account.</p>
+                        </div>
+                    </header>
+                    <template if:true={hasTasks}>
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Subject</th>
+                                        <th scope="col">Status</th>
+                                        <th scope="col">Priority</th>
+                                        <th scope="col">Due</th>
+                                        <th scope="col">Description</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template for:each={tasks} for:item="task">
+                                        <tr key={task.key}>
+                                            <td class="cell-strong">{task.Subject}</td>
+                                            <td><span class={task.statusClass}>{task.Status}</span></td>
+                                            <td><span class={task.priorityClass}>{task.Priority}</span></td>
+                                            <td>{task.dueText}</td>
+                                            <td class="cell-muted">{task.Description}</td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </template>
+                    <template if:false={hasTasks}>
+                        <p class="empty-copy">No activity logged against this account.</p>
+                    </template>
+                </article>
+            </section>
+        </template>
+    </div>
+</template>

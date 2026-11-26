@@ -1,0 +1,189 @@
+<template>
+    <div class="console-shell">
+        <header class="console-header">
+            <div>
+                <p class="eyebrow">SalesPulse AI</p>
+                <h1 class="console-title">AI Lead Console</h1>
+                <p class="console-subtitle">Prioritise leads by predicted conversion probability, then act with one click.</p>
+            </div>
+            <div class="header-actions">
+                <div class="global-search">
+                    <lightning-input
+                        type="search"
+                        label="Global search"
+                        variant="label-hidden"
+                        placeholder="Search leads, accounts, opportunities (SOSL)"
+                        value={globalTerm}
+                        onchange={handleGlobalInput}>
+                    </lightning-input>
+                    <template if:true={isGlobalSearching}>
+                        <lightning-spinner alternative-text="Searching" size="small"></lightning-spinner>
+                    </template>
+                    <template if:true={hasGlobalResults}>
+                        <div class="search-results">
+                            <template for:each={globalResultList} for:item="result">
+                                <button
+                                    key={result.key}
+                                    class="search-result"
+                                    data-id={result.id}
+                                    data-object={result.type}
+                                    onclick={handleGlobalResult}
+                                    type="button">
+                                    <span class={result.typeClass}>{result.type}</span>
+                                    <span class="search-result__body">
+                                        <span class="search-result__title">{result.title}</span>
+                                        <span class="search-result__subtitle">{result.subtitle}</span>
+                                    </span>
+                                </button>
+                            </template>
+                        </div>
+                    </template>
+                </div>
+                <lightning-button-icon icon-name="utility:refresh" alternative-text="Refresh" title="Refresh" onclick={handleRefresh}></lightning-button-icon>
+            </div>
+        </header>
+
+        <section class="filters">
+            <lightning-input
+                type="search"
+                label="Search leads"
+                placeholder="Name, company or email (SOQL)"
+                value={searchInput}
+                onchange={handleSearchInput}
+                class="filter-search">
+            </lightning-input>
+            <lightning-combobox
+                label="Status"
+                value={statusFilter}
+                options={statusOptions}
+                onchange={handleStatusChange}
+                class="filter-control">
+            </lightning-combobox>
+            <lightning-combobox
+                label="AI classification"
+                value={classificationFilter}
+                options={classificationOptions}
+                onchange={handleClassificationChange}
+                class="filter-control">
+            </lightning-combobox>
+            <lightning-input
+                type="checkbox"
+                label="Only my leads"
+                checked={onlyMine}
+                onchange={handleMineChange}
+                class="filter-check">
+            </lightning-input>
+            <span class="result-count">{leadCountLabel}</span>
+        </section>
+
+        <template if:true={error}>
+            <div class="error-banner">{error}</div>
+        </template>
+
+        <div class="content-grid">
+            <section class="table-card">
+                <template if:true={isLoading}>
+                    <lightning-spinner alternative-text="Loading leads" size="medium"></lightning-spinner>
+                </template>
+                <table class="lead-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Lead</th>
+                            <th scope="col">Company</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Source</th>
+                            <th scope="col">AI score</th>
+                            <th scope="col">Class</th>
+                            <th scope="col">Scored</th>
+                            <th scope="col">Owner</th>
+                            <th scope="col"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template for:each={decoratedLeads} for:item="lead">
+                            <tr key={lead.Id} class={lead.rowClass}>
+                                <td>
+                                    <button class="link-button" type="button" data-id={lead.Id} data-object="Lead" onclick={handleOpenRecord}>
+                                        {lead.Name}
+                                    </button>
+                                    <p class="cell-subtitle">{lead.Email}</p>
+                                </td>
+                                <td>
+                                    <span class="cell-main">{lead.Company}</span>
+                                    <p class="cell-subtitle">{lead.Industry}</p>
+                                </td>
+                                <td><span class={lead.statusClass}>{lead.Status}</span></td>
+                                <td>{lead.LeadSource}</td>
+                                <td>
+                                    <div class="score-cell">
+                                        <div class="score-visual">
+                                            <div class="score-rail">
+                                                <div class={lead.barClass} style={lead.probabilityWidth}></div>
+                                            </div>
+                                            <span class="score-text">{lead.probabilityText}</span>
+                                        </div>
+                                        <span class="cell-subtitle">{lead.sourceLabel}</span>
+                                    </div>
+                                </td>
+                                <td><span class={lead.classificationClass}>{lead.classificationLabel}</span></td>
+                                <td>{lead.lastScoredText}</td>
+                                <td>{lead.ownerName}</td>
+                                <td>
+                                    <button class="ghost-button" type="button" data-id={lead.Id} data-name={lead.Name} onclick={handleRowSelect}>
+                                        Details
+                                    </button>
+                                </td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+                <template if:true={hasLeads}>
+                    <div class="table-footer">
+                        Showing up to 200 leads. Scores older than 30 days can be refreshed from the lead panel.
+                    </div>
+                </template>
+                <template if:false={isLoading}>
+                    <template if:false={hasLeads}>
+                        <div class="empty-state">
+                            <p class="empty-title">No leads match these filters</p>
+                            <p class="cell-subtitle">Adjust the search criteria or create a new lead in Salesforce.</p>
+                        </div>
+                    </template>
+                </template>
+            </section>
+
+            <aside class="detail-panel" if:true={showDetail}>
+                <div class="detail-panel__header">
+                    <div>
+                        <p class="eyebrow">Selected lead</p>
+                        <h2 class="detail-title">{selectedLead}</h2>
+                    </div>
+                    <lightning-button-icon icon-name="utility:close" alternative-text="Close panel" onclick={handleCloseDetail}></lightning-button-icon>
+                </div>
+                <template if:true={isDetailLoading}>
+                    <lightning-spinner alternative-text="Loading details" size="small"></lightning-spinner>
+                </template>
+                <template if:true={detailError}>
+                    <p class="slds-text-color_error">{detailError}</p>
+                </template>
+                <template if:true={selectedLeadId}>
+                    <c-lead-score-card record-id={selectedLeadId} onscored={handleScored}></c-lead-score-card>
+                </template>
+                <div class="follow-up-panel" if:true={hasFollowUps}>
+                    <p class="eyebrow">Follow-up history</p>
+                    <template for:each={followUps} for:item="row">
+                        <div class="follow-up-row" key={row.Id}>
+                            <div>
+                                <p class="cell-main">{row.Action_Type__c} · {row.Channel__c}</p>
+                                <p class="cell-subtitle">{row.Notes__c}</p>
+                            </div>
+                            <span class={row.statusClass}>
+                                {row.Status__c}
+                            </span>
+                        </div>
+                    </template>
+                </div>
+            </aside>
+        </div>
+    </div>
+</template>

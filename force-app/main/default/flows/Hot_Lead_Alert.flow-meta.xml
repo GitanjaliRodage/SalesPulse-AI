@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <description>Creates a high-priority task when AI scoring classifies a Lead as Hot, avoiding duplicates while an open alert task exists.</description>
+    <decisions>
+        <defaultConnectorLabel>Alert already open</defaultConnectorLabel>
+        <label>Needs hot lead task?</label>
+        <locationX>620</locationX>
+        <locationY>120</locationY>
+        <name>Needs_Hot_Task</name>
+        <rules>
+            <conditions>
+                <leftValueReference>Find_Open_Hot_Task.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditionLogic>and</conditionLogic>
+            <connector>
+                <targetReference>Create_Hot_Lead_Task</targetReference>
+            </connector>
+            <label>No open alert task</label>
+            <name>No_Open_Task</name>
+        </rules>
+    </decisions>
+    <interviewLabel>Hot Lead Alert {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Hot Lead Alert</label>
+    <processType>AutoLaunchedFlow</processType>
+    <recordCreates>
+        <inputAssignments>
+            <field>ActivityDate</field>
+            <value>
+                <elementReference>$Flow.CurrentDate</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <stringValue>SalesPulse AI classified this lead as Hot (conversion probability at or above the hot threshold). Follow up within the configured SLA.</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>$Record.OwnerId</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Priority</field>
+            <value>
+                <stringValue>High</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Status</field>
+            <value>
+                <stringValue>Not Started</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Subject</field>
+            <value>
+                <stringValue>Hot lead alert: follow up today</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>WhoId</field>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <label>Create hot lead task</label>
+        <locationX>820</locationX>
+        <locationY>120</locationY>
+        <name>Create_Hot_Lead_Task</name>
+        <object>Task</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <recordLookups>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Needs_Hot_Task</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Subject</field>
+            <operator>Contains</operator>
+            <value>
+                <stringValue>Hot lead alert</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>WhoId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Status</field>
+            <operator>NotEqualTo</operator>
+            <value>
+                <stringValue>Completed</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <label>Find open hot lead task</label>
+        <locationX>420</locationX>
+        <locationY>120</locationY>
+        <name>Find_Open_Hot_Task</name>
+        <object>Task</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <connector>
+            <targetReference>Find_Open_Hot_Task</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>AI_Classification__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Hot</stringValue>
+            </value>
+        </filters>
+        <locationX>40</locationX>
+        <locationY>120</locationY>
+        <object>Lead</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>

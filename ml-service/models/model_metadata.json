@@ -1,0 +1,37 @@
+{
+  "model_version": "salespulse-logreg-v1",
+  "trained_at": "2026-11-08T16:57:33.478676+00:00",
+  "training_rows": 3000,
+  "test_rows": 750,
+  "positive_rate": 0.671,
+  "seed": 42,
+  "features": {
+    "categorical": [
+      "lead_source",
+      "industry",
+      "status",
+      "rating",
+      "title",
+      "country"
+    ],
+    "numeric": [
+      "number_of_employees",
+      "annual_revenue",
+      "website_visits",
+      "email_opens",
+      "days_since_last_activity",
+      "email_opt_out"
+    ]
+  },
+  "classification_thresholds": {
+    "hot": 70,
+    "warm": 40
+  },
+  "metrics": {
+    "accuracy": 0.7907,
+    "roc_auc": 0.8864,
+    "precision": 0.9005,
+    "recall": 0.7734,
+    "f1": 0.8321
+  }
+}

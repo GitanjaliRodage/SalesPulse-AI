@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <description>Assigns every new Lead to the SalesPulse Leads queue so inbound demand is triaged consistently.</description>
+    <decisions>
+        <defaultConnectorLabel>Queue unavailable</defaultConnectorLabel>
+        <label>Queue found?</label>
+        <locationX>420</locationX>
+        <locationY>120</locationY>
+        <name>Queue_Found</name>
+        <rules>
+            <conditions>
+                <leftValueReference>Get_SalesPulse_Queue.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditionLogic>and</conditionLogic>
+            <connector>
+                <targetReference>Assign_Lead_To_Queue</targetReference>
+            </connector>
+            <label>Queue exists</label>
+            <name>Queue_Exists</name>
+        </rules>
+    </decisions>
+    <interviewLabel>Lead Auto Assign {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Lead Auto Assign</label>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Queue_Found</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>SalesPulse_Leads</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <label>Get SalesPulse queue</label>
+        <locationX>220</locationX>
+        <locationY>120</locationY>
+        <name>Get_SalesPulse_Queue</name>
+        <object>Group</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordUpdates>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>Get_SalesPulse_Queue.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+        <label>Assign lead to queue</label>
+        <locationX>620</locationX>
+        <locationY>120</locationY>
+        <name>Assign_Lead_To_Queue</name>
+    </recordUpdates>
+    <start>
+        <connector>
+            <targetReference>Get_SalesPulse_Queue</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <locationX>40</locationX>
+        <locationY>120</locationY>
+        <object>Lead</object>
+        <recordTriggerType>Create</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>

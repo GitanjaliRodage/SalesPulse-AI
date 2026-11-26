@@ -1,0 +1,122 @@
+<template>
+    <div class="dashboard-shell">
+        <header class="hero">
+            <div class="hero__copy">
+                <p class="eyebrow">SalesPulse AI · Command Center</p>
+                <h1 class="hero__title">Revenue intelligence at a glance</h1>
+                <p class="hero__subtitle">
+                    Live lead scoring, pipeline health and closed-won momentum. Data respects your Salesforce sharing and field-level security.
+                </p>
+                <p class="hero__timestamp" if:true={generatedAt}>Snapshot generated {generatedAt}</p>
+            </div>
+            <div class="hero__actions">
+                <lightning-button
+                    label="Refresh"
+                    icon-name="utility:refresh"
+                    variant="neutral"
+                    onclick={handleRefresh}>
+                </lightning-button>
+                <lightning-button
+                    label="Generate forecasts"
+                    icon-name="utility:forecast"
+                    variant="brand"
+                    onclick={handleGenerateForecasts}
+                    disabled={isGenerating}>
+                </lightning-button>
+            </div>
+        </header>
+
+        <template if:true={error}>
+            <div class="error-banner">{error}</div>
+        </template>
+
+        <template if:true={isLoading}>
+            <div class="loading-wrap">
+                <lightning-spinner alternative-text="Loading dashboard" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <template if:true={hasDashboard}>
+            <section class="metric-grid">
+                <template for:each={metrics} for:item="metric">
+                    <article class={metric.tone} key={metric.key}>
+                        <div class="metric__icon">
+                            <lightning-icon icon-name={metric.icon} size="small" variant="inverse"></lightning-icon>
+                        </div>
+                        <p class="metric__label">{metric.label}</p>
+                        <p class="metric__value">{metric.value}</p>
+                        <p class="metric__detail">{metric.detail}</p>
+                    </article>
+                </template>
+            </section>
+
+            <section class="panel-grid">
+                <article class="panel">
+                    <header class="panel__header">
+                        <div>
+                            <h2 class="panel__title">Lead sources</h2>
+                            <p class="panel__hint">Where your top-of-funnel demand comes from.</p>
+                        </div>
+                        <lightning-icon icon-name="utility:filterList" size="x-small"></lightning-icon>
+                    </header>
+                    <template for:each={sourceBars} for:item="row">
+                        <div class="bar-row" key={row.key}>
+                            <div class="bar-row__meta">
+                                <span class="bar-row__label">{row.label}</span>
+                                <span class="bar-row__value">{row.valueText}</span>
+                            </div>
+                            <div class="bar-track">
+                                <div class={row.barClass} style={row.width}></div>
+                            </div>
+                        </div>
+                    </template>
+                </article>
+
+                <article class="panel">
+                    <header class="panel__header">
+                        <div>
+                            <h2 class="panel__title">Lead funnel</h2>
+                            <p class="panel__hint">Stage distribution across the lead lifecycle.</p>
+                        </div>
+                        <lightning-icon icon-name="utility:stage" size="x-small"></lightning-icon>
+                    </header>
+                    <template for:each={funnelBars} for:item="row">
+                        <div class="bar-row" key={row.key}>
+                            <div class="bar-row__meta">
+                                <span class="bar-row__label">{row.label}</span>
+                                <span class="bar-row__value">{row.valueText}</span>
+                            </div>
+                            <div class="bar-track">
+                                <div class={row.barClass} style={row.width}></div>
+                            </div>
+                        </div>
+                    </template>
+                </article>
+
+                <article class="panel">
+                    <header class="panel__header">
+                        <div>
+                            <h2 class="panel__title">AI classification</h2>
+                            <p class="panel__hint">Model-assigned conversion tiers (Hot ≥ 70, Warm ≥ 40).</p>
+                        </div>
+                        <lightning-icon icon-name="utility:lightbulb" size="x-small"></lightning-icon>
+                    </header>
+                    <template for:each={classificationBars} for:item="row">
+                        <div class="bar-row" key={row.key}>
+                            <div class="bar-row__meta">
+                                <span class="bar-row__label">{row.label}</span>
+                                <span class="bar-row__value">{row.valueText}</span>
+                            </div>
+                            <div class="bar-track">
+                                <div class={row.barClass} style={row.width}></div>
+                            </div>
+                        </div>
+                    </template>
+                    <p class="panel__footnote">
+                        Scores combine the FastAPI model response with a transparent heuristic fallback when the service is unavailable.
+                    </p>
+                </article>
+            </section>
+        </template>
+    </div>
+</template>

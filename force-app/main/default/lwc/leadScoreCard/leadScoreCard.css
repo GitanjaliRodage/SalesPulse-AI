@@ -1,0 +1,158 @@
+:host {
+    display: block;
+}
+
+.lead-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.score-pill {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 1rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.score-pill_hot {
+    background: #fde7e9;
+    color: #ba0517;
+}
+
+.score-pill_warm {
+    background: #fef1e6;
+    color: #8a4b00;
+}
+
+.score-pill_cold {
+    background: #e8f0fe;
+    color: #0b3d91;
+}
+
+.score-pill_neutral {
+    background: #ecebea;
+    color: #444;
+}
+
+.score-panel {
+    display: grid;
+    grid-template-columns: minmax(120px, 0.8fr) 2fr;
+    gap: 1rem;
+    align-items: center;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    background: linear-gradient(135deg, #f4f7fb 0%, #eef3fa 100%);
+    border: 1px solid #e3e9f2;
+}
+
+.score-value {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.score-number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #0b3d91;
+    line-height: 1.1;
+}
+
+.score-progress {
+    min-width: 0;
+}
+
+.score-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: #5c6670;
+}
+
+.source-pill {
+    padding: 0.15rem 0.5rem;
+    border-radius: 0.75rem;
+    font-weight: 600;
+}
+
+.source-pill_ml {
+    background: #d8f3e6;
+    color: #056b3e;
+}
+
+.source-pill_fallback {
+    background: #fff1cc;
+    color: #7a5200;
+}
+
+.meta-grid .meta-label {
+    margin: 0;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #7a8590;
+}
+
+.meta-value {
+    margin: 0;
+    font-size: 0.85rem;
+    color: #16325c;
+    word-break: break-word;
+}
+
+.reason-box {
+    background: #fafbfc;
+    border-left: 4px solid #0176d3;
+    padding: 0.85rem 1rem;
+    border-radius: 0.25rem;
+}
+
+.reason-text {
+    margin: 0.35rem 0 0;
+    font-size: 0.85rem;
+    color: #3e3e3c;
+    line-height: 1.45;
+}
+
+.factor-list {
+    margin: 0.5rem 0 0;
+    padding-left: 1.1rem;
+    font-size: 0.8rem;
+    color: #444;
+}
+
+.factor-list li {
+    margin-bottom: 0.15rem;
+}
+
+.disclaimer {
+    font-size: 0.7rem;
+    color: #7a8590;
+    line-height: 1.4;
+}
+
+.history-table {
+    font-size: 0.75rem;
+}
+
+.history-table th {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #5c6670;
+}
+
+@media (max-width: 600px) {
+    .score-panel {
+        grid-template-columns: 1fr;
+    }
+}

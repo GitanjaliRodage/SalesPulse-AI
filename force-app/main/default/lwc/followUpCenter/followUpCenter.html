@@ -1,0 +1,138 @@
+<template>
+    <div class="followup-shell">
+        <header class="hero">
+            <div>
+                <p class="eyebrow">SalesPulse AI · Follow-Up Center</p>
+                <h1 class="hero__title">Never let a hot lead go cold</h1>
+                <p class="hero__subtitle">
+                    Create follow-ups, track SLA breaches and complete outreach. Every action is logged to the follow-up history.
+                </p>
+            </div>
+            <div class="hero__stats">
+                <div class="stat">
+                    <span class="stat__value">{totalCount}</span>
+                    <span class="stat__label">Open</span>
+                </div>
+                <div class="stat stat_danger">
+                    <span class="stat__value">{overdueCount}</span>
+                    <span class="stat__label">Overdue</span>
+                </div>
+                <div class="stat stat_warn">
+                    <span class="stat__value">{todayCount}</span>
+                    <span class="stat__label">Due today</span>
+                </div>
+                <div class="stat stat_ai">
+                    <span class="stat__value">{autoCount}</span>
+                    <span class="stat__label">AI created</span>
+                </div>
+            </div>
+            <lightning-button-icon icon-name="utility:refresh" alternative-text="Refresh" title="Refresh" onclick={handleRefresh}></lightning-button-icon>
+        </header>
+
+        <template if:true={error}>
+            <div class="error-banner">{error}</div>
+        </template>
+
+        <section class="create-card">
+            <div class="create-card__header">
+                <div>
+                    <h2 class="card-title">New follow-up</h2>
+                    <p class="card-hint">A Salesforce task and history record are created together.</p>
+                </div>
+                <template if:true={isLoadingLeads}>
+                    <lightning-spinner alternative-text="Loading leads" size="small"></lightning-spinner>
+                </template>
+            </div>
+            <div class="form-grid">
+                <lightning-combobox
+                    label="Lead"
+                    placeholder="Select a lead"
+                    options={leadOptions}
+                    value={selectedLeadId}
+                    onchange={handleLeadChange}
+                    class="form-lead"
+                    disabled={isLoadingLeads}>
+                </lightning-combobox>
+                <lightning-combobox label="Action" options={actionOptions} value={actionType} onchange={handleActionChange}></lightning-combobox>
+                <lightning-combobox label="Channel" options={channelOptions} value={channel} onchange={handleChannelChange}></lightning-combobox>
+                <lightning-input type="datetime" label="Due date & time" value={dueDate} onchange={handleDueChange}></lightning-input>
+                <lightning-textarea label="Notes" value={notes} onchange={handleNotesChange} class="form-notes"></lightning-textarea>
+                <div class="form-actions">
+                    <lightning-button label="Create follow-up" variant="brand" onclick={handleCreate} disabled={createDisabled}></lightning-button>
+                </div>
+            </div>
+            <p class="form-warning" if:true={leadsError}>{leadsError}</p>
+        </section>
+
+        <section class="filters">
+            <lightning-input type="search" label="Search" variant="label-hidden" placeholder="Search lead, notes or owner" value={searchInput} onchange={handleSearchInput} class="filter-search"></lightning-input>
+            <lightning-combobox label="Time window" value={timeFilter} options={timeFilterOptions} onchange={handleTimeFilter} class="filter-combo"></lightning-combobox>
+            <lightning-input type="checkbox" label="AI created only" checked={onlyAuto} onchange={handleOnlyAuto} class="filter-check"></lightning-input>
+        </section>
+
+        <section class="list-card">
+            <template if:true={isLoading}>
+                <lightning-spinner alternative-text="Loading follow-ups" size="medium"></lightning-spinner>
+            </template>
+            <template if:true={hasRows}>
+                <template for:each={filteredFollowUps} for:item="row">
+                    <article class={row.rowClass} key={row.key}>
+                        <div class="row-main">
+                            <div class="row-icon">
+                                <lightning-icon icon-name={row.actionIcon} size="small"></lightning-icon>
+                            </div>
+                            <div class="row-copy">
+                                <div class="row-top">
+                                    <p class="row-lead">{row.leadLabel}</p>
+                                    <span class={row.statusClass}>{row.statusLabel}</span>
+                                    <span class="tag tag_neutral">{row.autoLabel}</span>
+                                </div>
+                                <p class="row-meta">{row.actionType} · {row.channelLabel} · {row.dueText}</p>
+                                <p class="row-notes">{row.notesText}</p>
+                                <p class="row-meta">Owner: {row.ownerLabel}</p>
+                            </div>
+                        </div>
+                        <div class="row-actions">
+                            <lightning-button label="Complete" variant="brand-outline" data-id={row.id} onclick={handleOpenComplete}></lightning-button>
+                        </div>
+                    </article>
+                </template>
+            </template>
+            <template if:false={isLoading}>
+                <template if:false={hasRows}>
+                    <div class="empty-state">
+                        <p class="empty-title">No open follow-ups</p>
+                        <p class="card-hint">Create one above or qualify a lead to trigger the automated follow-up flow.</p>
+                    </div>
+                </template>
+            </template>
+        </section>
+
+        <template if:true={showCompleteModal}>
+            <div class="modal-backdrop" data-backdrop="true" onclick={handleBackdropClick}></div>
+            <section class="modal" role="dialog" aria-modal="true" aria-labelledby="complete-title">
+                <header class="modal__header">
+                    <div>
+                        <p class="eyebrow">Complete follow-up</p>
+                        <h2 id="complete-title" class="modal__title">{selectedLeadLabel}</h2>
+                        <p class="card-hint">{selectedDueLabel}</p>
+                    </div>
+                    <lightning-button-icon icon-name="utility:close" alternative-text="Close" onclick={handleCloseModal}></lightning-button-icon>
+                </header>
+                <div class="modal__body">
+                    <lightning-combobox label="Outcome" options={outcomeOptions} value={outcome} onchange={handleOutcomeChange}></lightning-combobox>
+                    <lightning-textarea
+                        label="Completion notes"
+                        value={completionNotes}
+                        onchange={handleCompletionNotes}
+                        placeholder="What happened on this touchpoint?">
+                    </lightning-textarea>
+                </div>
+                <footer class="modal__footer">
+                    <lightning-button label="Cancel" onclick={handleCloseModal} disabled={isCompleting}></lightning-button>
+                    <lightning-button label="Mark complete" variant="brand" onclick={handleConfirmComplete} disabled={isCompleting}></lightning-button>
+                </footer>
+            </section>
+        </template>
+    </div>
+</template>

@@ -1,0 +1,37 @@
+# Salesforce DX
+.sf/
+.sfdx/
+.localdev/
+deploy-options.json
+*scratch-org-def.json
+**/node_modules/
+**/.eslintrc.json
+**/jsconfig.json
+**/package.json
+**/package-lock.json
+**/.prettierrc
+**/.prettierignore
+target/
+
+# Python
+ml-service/.venv/
+ml-service/.env
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.coverage
+htmlcov/
+ml-service/models/*.joblib.bak
+
+# Generated local artifacts
+output/
+coverage/
+test-results/
+*.log
+
+# Editor / OS
+.idea/
+.DS_Store
+Thumbs.db
+config.bat

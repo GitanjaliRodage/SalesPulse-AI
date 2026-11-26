@@ -1,0 +1,18 @@
+# Salesforce DX generated files that should not be deployed
+**/jsconfig.json
+**/.eslintrc.json
+**/.prettierignore
+**/.prettierrc
+**/package.json
+**/package-lock.json
+**/node_modules/**
+
+# Local ML environment and caches
+ml-service/.venv/**
+ml-service/**/__pycache__/**
+ml-service/.pytest_cache/**
+ml-service/.env
+
+# OS files
+.DS_Store
+Thumbs.db
